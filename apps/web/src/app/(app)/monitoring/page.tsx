@@ -41,6 +41,9 @@ function Overview() {
     groups.set(key, g);
   }
   const list = [...groups.entries()].sort(([a], [b]) => (a === 'none' ? 1 : b === 'none' ? -1 : 0));
+  const pointRanking = [...(query.data?.teams ?? [])].sort(
+    (a, b) => b.totalPoints - a.totalPoints || a.name.localeCompare(b.name),
+  );
   const canExportCoach = user.role === 'HEAD_COACH' || user.role === 'ADMIN';
 
   return (
@@ -124,6 +127,38 @@ function Overview() {
               </div>
             </section>
           )}
+          <section className="mt-6">
+            <h2 className="mb-2 font-display text-xl">{t('teamRankingByPoints')}</h2>
+            <Card className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-xs text-text-2">
+                  <tr>
+                    <th className="w-16 p-2 text-right font-normal">{t('rank')}</th>
+                    <th className="p-2 text-left font-normal">{t('team')}</th>
+                    <th className="p-2 text-right font-normal">{t('totalPoints')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pointRanking.map((team, index) => (
+                    <tr key={team.id} className="border-t border-line hover:bg-surface-2">
+                      <td className="p-2 text-right tabular-nums text-text-2">{index + 1}</td>
+                      <td className="p-2">
+                        <Link
+                          href={`/monitoring/team/${team.id}?${period.search}`}
+                          className="block min-h-10 content-center text-accent"
+                        >
+                          {team.name}
+                        </Link>
+                      </td>
+                      <td className="p-2 text-right font-display tabular-nums">
+                        {team.totalPoints}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          </section>
           <div className="mt-6 space-y-6">
             {list.map(([key, g]) => (
               <section key={key}>
