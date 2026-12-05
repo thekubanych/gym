@@ -1,0 +1,42 @@
+{
+  "name": "club-portal",
+  "private": true,
+  "packageManager": "pnpm@10.22.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "turbo run build --filter=@club/web --filter=@club/api && pnpm --filter @club/web test:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @club/db migrate:dev",
+    "db:deploy": "pnpm --filter @club/db migrate:deploy",
+    "db:seed": "pnpm --filter @club/db seed",
+    "db:seed:demo": "pnpm --filter @club/db seed:demo"
+  },
+  "prettier": "@club/config/prettier",
+  "pnpm": {
+    "overrides": {
+      "qs": ">=6.16.1",
+      "body-parser": ">=2.4.0",
+      "multer": ">=2.5.0",
+      "uuid@<9": ">=11.1.1",
+      "fast-uri": ">=3.1.9",
+      "mysql2": ">=3.22.0",
+      "minimatch@>=7": ">=11.0.1",
+      "deepmerge-ts": ">=8.0.0"
+    }
+  },
+  "devDependencies": {
+    "@club/config": "workspace:*",
+    "prettier": "^3.9.9",
+    "turbo": "^2.11.7"
+  }
+}

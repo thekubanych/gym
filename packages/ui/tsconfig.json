@@ -1,0 +1,4 @@
+{
+  "extends": "@club/config/tsconfig/react-lib.json",
+  "include": ["src"]
+}

@@ -1,0 +1,7 @@
+# HTTPS with an automatic certificate. PWA install and push need HTTPS.
+{$DOMAIN} {
+	encode zstd gzip
+	# Caddy appends the client address to X-Forwarded-For; the web proxy passes it on
+	# to the API for the sign-in limit.
+	reverse_proxy web:3000
+}

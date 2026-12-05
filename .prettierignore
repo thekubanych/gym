@@ -1,0 +1,11 @@
+node_modules
+dist
+.next
+.turbo
+coverage
+pnpm-lock.yaml
+packages/db/src/generated
+packages/db/prisma/migrations
+apps/web/playwright-report
+apps/web/test-results
+apps/web/public/sw.js

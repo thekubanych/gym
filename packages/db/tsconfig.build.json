@@ -1,0 +1,10 @@
+{
+  "extends": "@club/config/tsconfig/node-lib.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/seed/cli.ts", "src/seed/e2e-cli.ts"]
+}

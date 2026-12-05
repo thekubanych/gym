@@ -1,0 +1,65 @@
+/*
+ * Design tokens of the club portal: a sports scoreboard.
+ * Dark graphite is the default; the light theme darkens the accent to 4.5:1 against the page.
+ */
+:root,
+[data-theme='dark'] {
+  --bg: #0e0f11;
+  --surface: #17191c;
+  --surface-2: #1e2125;
+  --line: #2a2d32;
+  --text: #f2f3f0;
+  --text-2: #9ba1a8;
+  --accent: #c6f432;
+  --on-accent: #0e0f11;
+  --warning: #ffb020;
+  --danger: #ff5a4d;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --warning-soft: color-mix(in srgb, var(--warning) 14%, transparent);
+  --danger-soft: color-mix(in srgb, var(--danger) 14%, transparent);
+  --focus: var(--accent);
+  /* Rooms of the cleanliness form ("Тазалык"), one color each. */
+  --room-1: #5aa9ff;
+  --room-2: #b18cff;
+  --room-3: #3fd0c0;
+  --room-4: #ff9a4d;
+  --room-5: #ff7ab8;
+  --room-6: #e8d44d;
+  --room-7: #6fdc7a;
+  --room-8: #7fd3ff;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #f4f5f1;
+  --surface: #ffffff;
+  --surface-2: #eceee8;
+  --line: #d7dad3;
+  --text: #111316;
+  --text-2: #596068;
+  --accent: #4b6e00;
+  --on-accent: #ffffff;
+  --warning: #9a5b00;
+  --danger: #c2321f;
+  --focus: #2f4600;
+  --room-1: #1f5fae;
+  --room-2: #6a3fc4;
+  --room-3: #0d7a6e;
+  --room-4: #a8500d;
+  --room-5: #b0306f;
+  --room-6: #7d6c00;
+  --room-7: #217a2c;
+  --room-8: #0b6a93;
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

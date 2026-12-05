@@ -1,0 +1,7 @@
+{
+  "extends": "@club/config/tsconfig/node-lib.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src", "vitest.config.mts"]
+}

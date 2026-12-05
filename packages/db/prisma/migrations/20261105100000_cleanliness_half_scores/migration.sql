@@ -1,0 +1,1 @@
+ALTER TABLE "CleanlinessScore" ALTER COLUMN "score" TYPE DOUBLE PRECISION;

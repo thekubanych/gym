@@ -1,0 +1,27 @@
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Prisma client is generated on install/build
+packages/db/src/generated/
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/blob-report/
+apps/web/playwright/.cache/
+
+# Secrets: only .env.example lives in the repo
+.env
+.env.*
+!.env.example
+
+.DS_Store
+*.log
+
+# Local tooling
+.claude/

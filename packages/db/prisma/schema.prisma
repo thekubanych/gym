@@ -1,0 +1,337 @@
+// Club portal data model. Only club terms are used here (see CLAUDE.md).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  MEMBER
+  CAPTAIN
+  COACH
+  HEAD_COACH
+  ADMIN
+  INSPECTOR
+}
+
+enum DayStatus {
+  NOT_FILLED
+  BELOW_MIN
+  MIN_MET
+  FULL_NORM
+}
+
+enum PlanBlock {
+  DAILY_CHECK
+  WEEKLY_COUNT
+  WEEKLY_RESULT
+}
+
+/// Profile keeps only first and last name; no contacts, no photos.
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  firstName    String   @db.VarChar(60)
+  lastName     String   @db.VarChar(60)
+  login        String   @unique @db.VarChar(40)
+  passwordHash String
+  role         Role
+  /// "Keeps a diary": on for members and captains by default.
+  tracksDaily  Boolean  @default(true)
+  teamId       String?  @db.Uuid
+  /// Soft delete: history stays, sign-in is closed.
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  team              Team?              @relation("TeamUsers", fields: [teamId], references: [id], onDelete: SetNull)
+  captainOf         Team?              @relation("TeamCaptain")
+  coachedTeams      Team[]             @relation("TeamCoach")
+  dailyLogs         DailyLog[]
+  enteredEntries    DailyEntry[]       @relation("EntryEnteredBy")
+  sessions          Session[]
+  pushSubscriptions PushSubscription[]
+  auditLogs         AuditLog[]
+  noticesSent       Notice[]           @relation("NoticeSender")
+  noticesReceived   NoticeRecipient[]
+  cleanlinessChecks CleanlinessCheck[] @relation("CleanlinessInspector")
+  cleanlinessGraded CleanlinessCheck[] @relation("CleanlinessCaptain")
+
+  @@index([teamId])
+  @@index([role])
+}
+
+/// One captain and up to five members, led by one coach.
+model Team {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(60)
+  captainId String?  @unique @db.Uuid
+  coachId   String?  @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  captain           User?              @relation("TeamCaptain", fields: [captainId], references: [id], onDelete: SetNull)
+  coach             User?              @relation("TeamCoach", fields: [coachId], references: [id], onDelete: SetNull)
+  users             User[]             @relation("TeamUsers")
+  weeklyPlans       WeeklyPlan[]
+  cleanlinessChecks CleanlinessCheck[]
+
+  @@index([coachId])
+}
+
+model Exercise {
+  id            String   @id @default(uuid()) @db.Uuid
+  code          String   @unique @db.VarChar(12)
+  label         String   @db.VarChar(80)
+  minValue      Int
+  pointsPerUnit Int
+  /// Optional "full norm"; the full-norm status stays hidden until one is set.
+  fullValue     Int?
+  sortOrder     Int
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  entries DailyEntry[]
+}
+
+/// A user's day. Status and total are recalculated by the API on every save.
+model DailyLog {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  date        DateTime  @db.Date
+  totalPoints Int       @default(0)
+  status      DayStatus @default(NOT_FILLED)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries DailyEntry[]
+
+  @@unique([userId, date])
+  @@index([date, status])
+}
+
+/// One exercise value of a day, with a snapshot of the dictionary at entry time.
+model DailyEntry {
+  id                    String   @id @default(uuid()) @db.Uuid
+  dailyLogId            String   @db.Uuid
+  exerciseId            String   @db.Uuid
+  value                 Int
+  points                Int
+  pointsPerUnitSnapshot Int
+  minValueSnapshot      Int
+  enteredById           String   @db.Uuid
+  enteredAt             DateTime @default(now())
+
+  dailyLog  DailyLog @relation(fields: [dailyLogId], references: [id], onDelete: Cascade)
+  exercise  Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  enteredBy User     @relation("EntryEnteredBy", fields: [enteredById], references: [id], onDelete: Restrict)
+
+  @@unique([dailyLogId, exerciseId])
+}
+
+model PlanItem {
+  id        String    @id @default(uuid()) @db.Uuid
+  code      String    @unique @db.VarChar(12)
+  label     String    @db.VarChar(80)
+  block     PlanBlock
+  sortOrder Int
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  checks PlanCheck[]
+  values PlanValue[]
+}
+
+/// One sheet per team per week (Wednesday to Tuesday).
+model WeeklyPlan {
+  id        String   @id @default(uuid()) @db.Uuid
+  teamId    String   @db.Uuid
+  weekStart DateTime @db.Date
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  team   Team        @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  checks PlanCheck[]
+  values PlanValue[]
+
+  @@unique([teamId, weekStart])
+}
+
+/// A daily mark of the plan. No row means "not marked"; done = false means "not done".
+model PlanCheck {
+  id           String   @id @default(uuid()) @db.Uuid
+  weeklyPlanId String   @db.Uuid
+  planItemId   String   @db.Uuid
+  date         DateTime @db.Date
+  done         Boolean
+  updatedAt    DateTime @updatedAt
+
+  weeklyPlan WeeklyPlan @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
+  planItem   PlanItem   @relation(fields: [planItemId], references: [id], onDelete: Restrict)
+
+  @@unique([weeklyPlanId, planItemId, date])
+}
+
+/// A weekly counter (count) or a weekly result (text).
+model PlanValue {
+  id           String   @id @default(uuid()) @db.Uuid
+  weeklyPlanId String   @db.Uuid
+  planItemId   String   @db.Uuid
+  count        Int?
+  text         String?  @db.VarChar(60)
+  updatedAt    DateTime @updatedAt
+
+  weeklyPlan WeeklyPlan @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
+  planItem   PlanItem   @relation(fields: [planItemId], references: [id], onDelete: Restrict)
+
+  @@unique([weeklyPlanId, planItemId])
+}
+
+/// Refresh-token sessions with rotation. Only the token hash is stored.
+model Session {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// One row per device. `locale` is the interface language of that device.
+model PushSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  endpoint  String   @unique
+  keys      Json
+  locale    String   @default("ky") @db.VarChar(5)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Setting {
+  key       String   @id @db.VarChar(40)
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @db.Uuid
+  action    String   @db.VarChar(40)
+  entity    String   @db.VarChar(40)
+  entityId  String?  @db.VarChar(64)
+  payload   Json?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+/// Failed sign-in attempts per login + IP; 5 failures pause sign-in for 15 minutes.
+model LoginThrottle {
+  key         String    @id @db.VarChar(120)
+  failures    Int       @default(0)
+  lockedUntil DateTime?
+  updatedAt   DateTime  @updatedAt
+}
+
+/// Keys of scheduled jobs that already ran, so several API instances never repeat one.
+model JobRun {
+  key       String   @id @db.VarChar(80)
+  createdAt DateTime @default(now())
+}
+
+/// A message from the head coach, a coach or the administrator to chosen people.
+model Notice {
+  id        String   @id @default(uuid()) @db.Uuid
+  senderId  String   @db.Uuid
+  body      String   @db.VarChar(500)
+  /// How the recipients were chosen, for the sender's list: {kind, teamIds?}.
+  audience  Json
+  createdAt DateTime @default(now())
+
+  sender     User              @relation("NoticeSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipients NoticeRecipient[]
+
+  @@index([senderId, createdAt])
+}
+
+model NoticeRecipient {
+  noticeId String    @db.Uuid
+  userId   String    @db.Uuid
+  readAt   DateTime?
+
+  notice Notice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([noticeId, userId])
+  @@index([userId, readAt])
+}
+
+/// "Тазалык": a category of the cleanliness check with its own scale 0..maxScore.
+model CleanlinessCategory {
+  id        String   @id @default(uuid()) @db.Uuid
+  label     String   @db.VarChar(80)
+  /// The room (or another group) the item belongs to, e.g. "Ашкана"; null = no group.
+  section   String?  @db.VarChar(60)
+  maxScore  Int
+  sortOrder Int
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  scores CleanlinessScore[]
+}
+
+/// One check of a team on a check day; the grade goes to the captain of that day.
+model CleanlinessCheck {
+  id          String   @id @default(uuid()) @db.Uuid
+  teamId      String   @db.Uuid
+  date        DateTime @db.Date
+  captainId   String?  @db.Uuid
+  inspectorId String   @db.Uuid
+  /// Free-text feedback from the inspector for this visit; null = no comment.
+  comment     String?  @db.VarChar(500)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  team      Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  captain   User?              @relation("CleanlinessCaptain", fields: [captainId], references: [id], onDelete: SetNull)
+  inspector User               @relation("CleanlinessInspector", fields: [inspectorId], references: [id], onDelete: Restrict)
+  scores    CleanlinessScore[]
+
+  @@unique([teamId, date])
+  @@index([date])
+}
+
+model CleanlinessScore {
+  id               String @id @default(uuid()) @db.Uuid
+  checkId          String @db.Uuid
+  categoryId       String @db.Uuid
+  /// Steps of 0.5 (0, 0.5, 1 on the standard form).
+  score            Float
+  /// The scale of the category when the score was given.
+  maxScoreSnapshot Int
+
+  check    CleanlinessCheck    @relation(fields: [checkId], references: [id], onDelete: Cascade)
+  category CleanlinessCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@unique([checkId, categoryId])
+}
