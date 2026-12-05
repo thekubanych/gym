@@ -546,6 +546,8 @@
     "minPoints": "Минимум боюнча упай",
     "exerciseLeaders": "Көнүгүүлөр боюнча лидерлер",
     "noExerciseLeader": "Азырынча жыйынтык жок",
+    "topPoints": "эң жогорку жыйынтык, упай",
+    "teamTotals": "Командалар боюнча жыйынтык · саны жана упайы",
     "completedOf": "Аткарылды",
     "completedShort": "Аткарылды",
     "incompleteShort": "Толук эмес",

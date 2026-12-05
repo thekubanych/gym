@@ -93,6 +93,12 @@ export interface MonitoringExerciseLeader {
   code: string;
   label: string;
   points: number;
+  teams: Array<{
+    teamId: string;
+    teamName: string;
+    value: number;
+    points: number;
+  }>;
   leaders: Array<{
     id: string;
     firstName: string;

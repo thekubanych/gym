@@ -204,8 +204,25 @@ export class MonitoringService {
       string,
       { points: number; leaders: MonitoringExerciseLeader['leaders'] }
     >();
+    const teamsByExercise = new Map<
+      string,
+      Map<string, { teamId: string; teamName: string; value: number; points: number }>
+    >();
     for (const { row, analysis } of people) {
       for (const requirement of analysis.requirements) {
+        if (row.teamId && row.teamName) {
+          const teams = teamsByExercise.get(requirement.exerciseId) ?? new Map();
+          const team = teams.get(row.teamId) ?? {
+            teamId: row.teamId,
+            teamName: row.teamName,
+            value: 0,
+            points: 0,
+          };
+          team.value += requirement.actual;
+          team.points += requirement.actualPoints;
+          teams.set(row.teamId, team);
+          teamsByExercise.set(requirement.exerciseId, teams);
+        }
         if (requirement.actualPoints <= 0) continue;
         const best = bestByExercise.get(requirement.exerciseId);
         const leader = {
@@ -226,7 +243,12 @@ export class MonitoringService {
       }
     }
     const exerciseLeaders: MonitoringExerciseLeader[] = exercises
-      .filter((exercise) => exercise.isActive || bestByExercise.has(exercise.id))
+      .filter(
+        (exercise) =>
+          exercise.isActive ||
+          bestByExercise.has(exercise.id) ||
+          teamsByExercise.has(exercise.id),
+      )
       .map((exercise) => {
         const best = bestByExercise.get(exercise.id);
         return {
@@ -234,6 +256,9 @@ export class MonitoringService {
           code: exercise.code,
           label: exercise.label,
           points: best?.points ?? 0,
+          teams: [...(teamsByExercise.get(exercise.id)?.values() ?? [])].sort(
+            (a, b) => b.points - a.points || b.value - a.value || a.teamName.localeCompare(b.teamName),
+          ),
           leaders: best?.leaders ?? [],
         };
       });

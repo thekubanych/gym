@@ -74,7 +74,7 @@ function Overview() {
                       </div>
                       <p className="shrink-0 text-right tabular-nums">
                         <span className="block font-display text-xl">{exercise.points}</span>
-                        <span className="text-xs text-text-2">{t('points')}</span>
+                        <span className="text-xs text-text-2">{t('topPoints')}</span>
                       </p>
                     </div>
                     <div className="mt-3 border-t border-line pt-2">
@@ -94,6 +94,26 @@ function Overview() {
                                 {leader.teamName ? `${leader.teamName} · ` : ''}
                                 {t(`role.${leader.role}`)}
                               </p>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    <div className="mt-3 border-t border-line pt-2">
+                      <p className="mb-1 text-xs font-medium text-text-2">{t('teamTotals')}</p>
+                      {exercise.teams.length === 0 ? (
+                        <p className="text-sm text-text-2">{t('noExerciseLeader')}</p>
+                      ) : (
+                        <ul className="space-y-1 text-sm">
+                          {exercise.teams.map((team) => (
+                            <li
+                              key={team.teamId}
+                              className="flex items-center justify-between gap-2"
+                            >
+                              <span className="min-w-0 truncate">{team.teamName}</span>
+                              <span className="shrink-0 text-right tabular-nums text-text-2">
+                                {team.value} · {team.points} {t('points')}
+                              </span>
                             </li>
                           ))}
                         </ul>

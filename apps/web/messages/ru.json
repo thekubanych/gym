@@ -546,6 +546,8 @@
     "minPoints": "Баллы по минимуму",
     "exerciseLeaders": "Лидеры по упражнениям",
     "noExerciseLeader": "Пока нет результатов",
+    "topPoints": "лучший результат, баллы",
+    "teamTotals": "Итого по командам · количество и баллы",
     "completedOf": "Выполнено",
     "completedShort": "Выполнено",
     "incompleteShort": "Не до конца",

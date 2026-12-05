@@ -543,6 +543,8 @@
     "minPoints": "Score at minimum",
     "exerciseLeaders": "Exercise leaders",
     "noExerciseLeader": "No results yet",
+    "topPoints": "top result, points",
+    "teamTotals": "Team totals · quantity and points",
     "completedOf": "Completed",
     "completedShort": "Completed",
     "incompleteShort": "Incomplete",
