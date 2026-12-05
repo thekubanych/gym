@@ -544,6 +544,8 @@
     "minPercent": "Минимумы, %",
     "points": "Баллы",
     "minPoints": "Баллы по минимуму",
+    "exerciseLeaders": "Лидеры по упражнениям",
+    "noExerciseLeader": "Пока нет результатов",
     "completedOf": "Выполнено",
     "completedShort": "Выполнено",
     "incompleteShort": "Не до конца",

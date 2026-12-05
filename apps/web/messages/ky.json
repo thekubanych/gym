@@ -544,6 +544,8 @@
     "minPercent": "Минимумдар, %",
     "points": "Упай",
     "minPoints": "Минимум боюнча упай",
+    "exerciseLeaders": "Көнүгүүлөр боюнча лидерлер",
+    "noExerciseLeader": "Азырынча жыйынтык жок",
     "completedOf": "Аткарылды",
     "completedShort": "Аткарылды",
     "incompleteShort": "Толук эмес",

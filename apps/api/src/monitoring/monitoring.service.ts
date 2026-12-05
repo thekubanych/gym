@@ -7,6 +7,7 @@ import {
   isoDateToUtcDate,
   MONITORING_MAX_DAYS,
   type MonitoringExportQuery,
+  type MonitoringExerciseLeader,
   type MonitoringOverview,
   type MonitoringPersonResponse,
   type MonitoringQuery,
@@ -179,7 +180,7 @@ export class MonitoringService {
   async overview(viewer: AuthUser, query: MonitoringQuery): Promise<MonitoringOverview> {
     const w = await this.window(query);
     const scope = await this.access.visibleTeamIds(viewer);
-    const [teams, users, trainerUsers] = await Promise.all([
+    const [teams, users, trainerUsers, exercises] = await Promise.all([
       this.prisma.team.findMany({
         where: scope === null ? {} : { id: { in: scope } },
         select: {
@@ -192,9 +193,50 @@ export class MonitoringService {
       }),
       this.teamUsers(scope),
       this.canSeeTrainers(viewer) ? this.trainers() : Promise.resolve(null),
+      this.prisma.exercise.findMany({
+        select: { id: true, code: true, label: true, isActive: true },
+        orderBy: [{ sortOrder: 'asc' }, { code: 'asc' }],
+      }),
     ]);
     const people = await this.analyses(users, w);
     const trainers = trainerUsers ? (await this.analyses(trainerUsers, w)).map((p) => p.row) : null;
+    const bestByExercise = new Map<
+      string,
+      { points: number; leaders: MonitoringExerciseLeader['leaders'] }
+    >();
+    for (const { row, analysis } of people) {
+      for (const requirement of analysis.requirements) {
+        if (requirement.actualPoints <= 0) continue;
+        const best = bestByExercise.get(requirement.exerciseId);
+        const leader = {
+          id: row.id,
+          firstName: row.firstName,
+          lastName: row.lastName,
+          role: row.role,
+          teamName: row.teamName,
+        };
+        if (!best || requirement.actualPoints > best.points) {
+          bestByExercise.set(requirement.exerciseId, {
+            points: requirement.actualPoints,
+            leaders: [leader],
+          });
+        } else if (requirement.actualPoints === best.points) {
+          best.leaders.push(leader);
+        }
+      }
+    }
+    const exerciseLeaders: MonitoringExerciseLeader[] = exercises
+      .filter((exercise) => exercise.isActive || bestByExercise.has(exercise.id))
+      .map((exercise) => {
+        const best = bestByExercise.get(exercise.id);
+        return {
+          exerciseId: exercise.id,
+          code: exercise.code,
+          label: exercise.label,
+          points: best?.points ?? 0,
+          leaders: best?.leaders ?? [],
+        };
+      });
     const summaries: MonitoringTeamSummary[] = teams.map((t) => {
       const own = people.filter((p) => p.row.teamId === t.id).map((p) => p.row);
       return {
@@ -212,6 +254,7 @@ export class MonitoringService {
       today: w.today,
       total: combine(people.map((p) => p.row)),
       teams: summaries,
+      exerciseLeaders,
       trainers,
     };
   }

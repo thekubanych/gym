@@ -541,6 +541,8 @@
     "minPercent": "Minimums, %",
     "points": "Score",
     "minPoints": "Score at minimum",
+    "exerciseLeaders": "Exercise leaders",
+    "noExerciseLeader": "No results yet",
     "completedOf": "Completed",
     "completedShort": "Completed",
     "incompleteShort": "Incomplete",

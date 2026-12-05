@@ -56,7 +56,16 @@ export interface ReportData {
   teams: ReportTeam[];
   /** Sorted by team, the captain first. */
   people: ReportPerson[];
-  exercises: Array<{ id: string; code: string; label: string }>;
+  exercises: Array<{
+    id: string;
+    sortOrder: number;
+    code: string;
+    label: string;
+    minValue: number;
+    pointsPerUnit: number;
+    fullValue: number | null;
+    isActive: boolean;
+  }>;
   planItems: Array<{ id: string; code: string; label: string; block: PlanBlock }>;
   /** Mondays of the weeks that overlap the period. */
   weeks: IsoDate[];

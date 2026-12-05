@@ -153,6 +153,7 @@ function named(item: { code: string; label: string }, separator: string): string
 export async function buildReportWorkbook(data: ReportData, t: ReportTexts): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
   wb.creator = data.clubName;
+  wb.calcProperties.fullCalcOnLoad = true;
 
   const counted = data.dates.filter((d) => d <= data.countedTo);
   const statuses: DayStatus[] = data.fullNormEnabled
@@ -321,6 +322,82 @@ export async function buildReportWorkbook(data: ReportData, t: ReportTexts): Pro
       addRow(ws, [t.total, '', ...grand, clubStats.points, clubStats.filled]),
       header.length,
     );
+  }
+
+  // ---------- Exercise points and leaders ----------
+  {
+    const ws = wb.addWorksheet(t.sheets.exercisePoints, {
+      views: [{ state: 'frozen', xSplit: 3, ySplit: 1 }],
+    });
+    const header = [
+      t.order,
+      t.code,
+      t.exerciseName,
+      t.minimum,
+      t.pointsPerUnit,
+      t.fullNorm,
+      t.active,
+      t.team,
+      t.name,
+      t.role,
+      t.exerciseValue,
+      t.exercisePoints,
+      t.rank,
+    ];
+    ws.columns = [
+      { width: 9 },
+      { width: 12 },
+      { width: 24 },
+      { width: 12 },
+      { width: 16 },
+      { width: 14 },
+      { width: 11 },
+      { width: 20 },
+      { width: 28 },
+      { width: 18 },
+      { width: 18 },
+      { width: 20 },
+      { width: 20 },
+    ];
+    addHeader(ws, header, 40);
+    ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: header.length } };
+
+    const exerciseRows: number[] = [];
+    for (const exercise of data.exercises) {
+      for (const p of data.people) {
+        const value = counted.reduce(
+          (sum, d) => sum + (p.days.get(d)?.values.get(exercise.id) ?? 0),
+          0,
+        );
+        const row = addRow(ws, [
+          exercise.sortOrder,
+          exercise.code,
+          exercise.label,
+          exercise.minValue,
+          exercise.pointsPerUnit,
+          exercise.fullValue,
+          exercise.isActive ? '✓' : '—',
+          teamOf(p),
+          p.name,
+          t.roles[p.role],
+          value,
+          null,
+          null,
+        ]);
+        exerciseRows.push(row.number);
+      }
+    }
+
+    const lastRow = ws.rowCount;
+    for (const row of exerciseRows) {
+      ws.getCell(row, 12).value = {
+        formula: `IF(K${row}=0,"",K${row}*E${row})`,
+      };
+      // Rank within this exercise. Ties share the same place, so every leader is visible.
+      ws.getCell(row, 13).value = {
+        formula: `IF(L${row}="","",COUNTIFS($B$2:$B$${lastRow},B${row},$L$2:$L$${lastRow},">"&L${row})+1)`,
+      };
+    }
   }
 
   // ---------- Exercise values by day ----------

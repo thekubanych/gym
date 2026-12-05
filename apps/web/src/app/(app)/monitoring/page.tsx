@@ -59,6 +59,51 @@ function Overview() {
       ) : (
         <>
           <SummaryTiles s={query.data.total} />
+          {query.data.exerciseLeaders.length > 0 && (
+            <section className="mt-6">
+              <h2 className="mb-2 font-display text-xl">{t('exerciseLeaders')}</h2>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {query.data.exerciseLeaders.map((exercise) => (
+                  <Card key={exercise.exerciseId} className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-medium">{exercise.code}</p>
+                        {exercise.label !== exercise.code && (
+                          <p className="truncate text-sm text-text-2">{exercise.label}</p>
+                        )}
+                      </div>
+                      <p className="shrink-0 text-right tabular-nums">
+                        <span className="block font-display text-xl">{exercise.points}</span>
+                        <span className="text-xs text-text-2">{t('points')}</span>
+                      </p>
+                    </div>
+                    <div className="mt-3 border-t border-line pt-2">
+                      {exercise.leaders.length === 0 ? (
+                        <p className="text-sm text-text-2">{t('noExerciseLeader')}</p>
+                      ) : (
+                        <ul className="space-y-2">
+                          {exercise.leaders.map((leader) => (
+                            <li key={leader.id}>
+                              <Link
+                                href={`/monitoring/person/${leader.id}?${period.search}`}
+                                className="block text-accent"
+                              >
+                                {fullName(leader)}
+                              </Link>
+                              <p className="text-xs text-text-2">
+                                {leader.teamName ? `${leader.teamName} · ` : ''}
+                                {t(`role.${leader.role}`)}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </section>
+          )}
           <div className="mt-6 space-y-6">
             {list.map(([key, g]) => (
               <section key={key}>

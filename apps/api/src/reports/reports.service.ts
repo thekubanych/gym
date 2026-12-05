@@ -146,7 +146,16 @@ export class ReportsService {
 
     const exercises = await this.prisma.exercise.findMany({
       where: { OR: [{ isActive: true }, { id: { in: [...usedExerciseIds] } }] },
-      select: { id: true, code: true, label: true, isActive: true, fullValue: true },
+      select: {
+        id: true,
+        sortOrder: true,
+        code: true,
+        label: true,
+        minValue: true,
+        pointsPerUnit: true,
+        fullValue: true,
+        isActive: true,
+      },
       orderBy: [{ sortOrder: 'asc' }, { code: 'asc' }],
     });
     const fullNormEnabled =
@@ -204,7 +213,16 @@ export class ReportsService {
         captain: t.captain ? fullName(t.captain) : null,
       })),
       people: [...people.values()],
-      exercises: exercises.map((e) => ({ id: e.id, code: e.code, label: e.label })),
+      exercises: exercises.map((e) => ({
+        id: e.id,
+        sortOrder: e.sortOrder,
+        code: e.code,
+        label: e.label,
+        minValue: e.minValue,
+        pointsPerUnit: e.pointsPerUnit,
+        fullValue: e.fullValue,
+        isActive: e.isActive,
+      })),
       planItems,
       weeks,
       plans,

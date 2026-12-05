@@ -2,7 +2,14 @@ import { type DayStatus, type ReportLocale, type ReportPeriod, type Role } from 
 
 /** Words of the Excel report. The file is read outside the portal, so it carries its own labels. */
 export interface ReportTexts {
-  sheets: { summary: string; days: string; exercises: string; entries: string; plans: string };
+  sheets: {
+    summary: string;
+    days: string;
+    exercises: string;
+    exercisePoints: string;
+    entries: string;
+    plans: string;
+  };
   title: Record<ReportPeriod, string>;
   period: string;
   generated: string;
@@ -24,6 +31,16 @@ export interface ReportTexts {
   total: string;
   noTeam: string;
   item: string;
+  order: string;
+  code: string;
+  exerciseName: string;
+  minimum: string;
+  pointsPerUnit: string;
+  fullNorm: string;
+  active: string;
+  exerciseValue: string;
+  exercisePoints: string;
+  rank: string;
   done: string;
   week: string;
   dailyBlock: string;
@@ -44,6 +61,7 @@ const TEXTS: Record<ReportLocale, ReportTexts> = {
       summary: 'Сводка',
       days: 'По дням',
       exercises: 'Упражнения',
+      exercisePoints: 'Баллы по упражнениям',
       entries: 'Упражнения по дням',
       plans: 'План недели',
     },
@@ -68,6 +86,16 @@ const TEXTS: Record<ReportLocale, ReportTexts> = {
     total: 'Итого',
     noTeam: 'Без команды',
     item: 'Пункт',
+    order: 'Порядок',
+    code: 'Код',
+    exerciseName: 'Название',
+    minimum: 'Минимум',
+    pointsPerUnit: 'Баллов за единицу',
+    fullNorm: 'Полная норма',
+    active: 'Активно',
+    exerciseValue: 'Количество за период',
+    exercisePoints: 'Баллы за упражнение',
+    rank: 'Место по упражнению',
     done: 'Выполнено',
     week: 'Неделя',
     dailyBlock: 'Ежедневные занятия',
@@ -96,6 +124,7 @@ const TEXTS: Record<ReportLocale, ReportTexts> = {
       summary: 'Жыйынтык',
       days: 'Күндөр боюнча',
       exercises: 'Көнүгүүлөр',
+      exercisePoints: 'Көнүгүү упайлары',
       entries: 'Көнүгүүлөр күн боюнча',
       plans: 'Жумалык план',
     },
@@ -120,6 +149,16 @@ const TEXTS: Record<ReportLocale, ReportTexts> = {
     total: 'Жалпы',
     noTeam: 'Командасыз',
     item: 'Пункт',
+    order: 'Ирети',
+    code: 'Код',
+    exerciseName: 'Аталышы',
+    minimum: 'Минимум',
+    pointsPerUnit: 'Бирдиги үчүн упай',
+    fullNorm: 'Толук норма',
+    active: 'Активдүү',
+    exerciseValue: 'Мезгилдеги саны',
+    exercisePoints: 'Көнүгүү упайы',
+    rank: 'Көнүгүү боюнча орун',
     done: 'Аткарылды',
     week: 'Жума',
     dailyBlock: 'Күнүмдүк сабактар',
@@ -148,6 +187,7 @@ const TEXTS: Record<ReportLocale, ReportTexts> = {
       summary: 'Summary',
       days: 'By day',
       exercises: 'Exercises',
+      exercisePoints: 'Exercise points',
       entries: 'Exercises by day',
       plans: 'Weekly plan',
     },
@@ -172,6 +212,16 @@ const TEXTS: Record<ReportLocale, ReportTexts> = {
     total: 'Total',
     noTeam: 'No team',
     item: 'Item',
+    order: 'Order',
+    code: 'Code',
+    exerciseName: 'Name',
+    minimum: 'Minimum',
+    pointsPerUnit: 'Points per unit',
+    fullNorm: 'Full norm',
+    active: 'Active',
+    exerciseValue: 'Period quantity',
+    exercisePoints: 'Exercise points',
+    rank: 'Exercise rank',
     done: 'Done',
     week: 'Week',
     dailyBlock: 'Daily sessions',

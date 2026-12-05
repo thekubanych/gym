@@ -88,12 +88,28 @@ export interface MonitoringTeamSummary extends ProgressSummary {
   people: number;
 }
 
+export interface MonitoringExerciseLeader {
+  exerciseId: string;
+  code: string;
+  label: string;
+  points: number;
+  leaders: Array<{
+    id: string;
+    firstName: string;
+    lastName: string;
+    role: Role;
+    teamName: string | null;
+  }>;
+}
+
 export interface MonitoringOverview {
   from: IsoDate;
   to: IsoDate;
   today: IsoDate;
   total: ProgressSummary;
   teams: MonitoringTeamSummary[];
+  /** Top captains and participants by actual points for each exercise in the visible scope. */
+  exerciseLeaders: MonitoringExerciseLeader[];
   /** The head coach and the administrator also see the trainers' own diaries. */
   trainers: MonitoringRow[] | null;
 }
