@@ -238,6 +238,7 @@
     "noTeam": "No team",
     "coach": "Coach",
     "tracksDaily": "Keeps a diary",
+    "canEditPastDays": "Can fill in their own diary for past days",
     "active": "Active",
     "inactive": "Disabled",
     "login": "Username",
